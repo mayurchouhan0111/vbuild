@@ -1,0 +1,8 @@
+{
+  "name": "VBUILD — High-Velocity Web, Mobile & AI Engineering Agency",
+  "description": "Build and ship production-ready web platforms, Flutter mobile apps, and autonomous AI pipelines in 14-day high-velocity engineering sprints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

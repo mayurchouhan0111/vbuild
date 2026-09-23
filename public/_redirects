@@ -1,0 +1,6 @@
+# Netlify redirects for VBUILD SPA and Serverless Functions
+/api/leads              /.netlify/functions/leads           200
+/api/telegram/status    /.netlify/functions/telegram/status 200
+/api/telegram/test      /.netlify/functions/telegram/test   200
+/api/telegram/*         /.netlify/functions/telegram/:splat 200
+/*                      /index.html                         200

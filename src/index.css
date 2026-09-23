@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-vbuild-canvas: #f9f6f4;
+    --color-vbuild-card: #fcfbfa;
+    --color-vbuild-border: #e5e2e0;
+    --color-vbuild-text: #282628;
+    --color-vbuild-muted: #58585e;
+    --color-vbuild-accent: #574fff;
+    --color-vbuild-green: #109356;
+    --color-vbuild-amber: #ffb031;
+    --color-vbuild-orange: #ff5c2b;
+  }
+
+  body {
+    background-color: #f9f6f4;
+    color: #282628;
+    font-family: 'Host Grotesk', 'Plus Jakarta Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Host Grotesk', 'Plus Jakarta Sans', sans-serif;
+    color: #282628;
+  }
+}
+
+/* Subtle dot/grid texture */
+.bg-grid-pattern {
+  background-size: 28px 28px;
+  background-image: 
+    linear-gradient(to right, rgba(40, 38, 40, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(40, 38, 40, 0.04) 1px, transparent 1px);
+}
+
+/* Custom smooth scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f9f6f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4cfcc;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b5ada8;
+}
+
+/* Selection highlight */
+::selection {
+  background-color: #574fff;
+  color: #ffffff;
+}
