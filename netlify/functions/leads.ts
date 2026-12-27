@@ -1,5 +1,4 @@
-const DEFAULT_BOT_TOKEN = '8621201256:AAHnPKBhLydsb8x9364uolJKnZZaNS4Hmoc';
-const VERIFIED_ADMIN_CHAT_ID = '5968033207';
+import crypto from 'crypto';
 
 function isValidBotToken(token?: string | null): boolean {
   if (!token) return false;
@@ -13,20 +12,32 @@ function escapeHtml(text: string = ''): string {
     .replace(/>/g, '&gt;');
 }
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Content-Type': 'application/json',
-};
+function clean(value: unknown, maxLen = 500): string {
+  if (typeof value !== 'string') return '';
+  return value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim().slice(0, maxLen);
+}
+
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://vbuild-app-dev.netlify.app,http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+function buildHeaders(origin?: string) {
+  const allowOrigin = origin && allowedOrigins.includes(origin) ? origin : allowedOrigins[0];
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Content-Type': 'application/json',
+  };
+}
 
 export const handler = async (event: any) => {
+  const origin = event.headers?.origin || event.headers?.Origin;
+  const corsHeaders = buildHeaders(origin);
+
   if (event.httpMethod === 'OPTIONS') {
-    return {
-      statusCode: 204,
-      headers: corsHeaders,
-      body: '',
-    };
+    return { statusCode: 204, headers: corsHeaders, body: '' };
   }
 
   if (event.httpMethod !== 'POST') {
@@ -39,110 +50,83 @@ export const handler = async (event: any) => {
 
   try {
     const payload = JSON.parse(event.body || '{}');
-    const {
-      type = 'Custom Quote Request',
-      name,
-      email,
-      phone,
-      company,
-      service = 'Web Platform & SaaS',
-      budget,
-      timeline,
-      requirements,
-      preferredTime,
-      ndaRequested = false,
-    } = payload;
 
-    // Validation
-    if (!name || typeof name !== 'string' || name.trim().length < 2) {
-      return {
-        statusCode: 400,
-        headers: corsHeaders,
-        body: JSON.stringify({ error: 'Please provide your full name (minimum 2 characters).' }),
-      };
+    // Honeypot bot check
+    if (clean(payload.website, 100)) {
+      return { statusCode: 200, headers: corsHeaders, body: JSON.stringify({ success: true }) };
     }
 
-    if (!email || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      return {
-        statusCode: 400,
-        headers: corsHeaders,
-        body: JSON.stringify({ error: 'Please provide a valid email address.' }),
-      };
+    const name = clean(payload.name, 120);
+    const email = clean(payload.email, 200).toLowerCase();
+    const phone = clean(payload.phone, 40);
+    const company = clean(payload.company, 160);
+    const type = clean(payload.inquiryPath || payload.type, 80) || 'Project Inquiry';
+    const service = clean(payload.projectType || payload.service, 120) || 'Web / Mobile';
+    const budget = clean(payload.budget, 60) || 'Not sure yet';
+    const timeline = clean(payload.timeline || payload.preferredTime, 120) || 'Not sure yet';
+    const requirements = clean(payload.description || payload.requirements, 3000);
+    const ndaRequested = Boolean(payload.ndaRequested);
+
+    if (name.length < 2) {
+      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Please provide your name.' }) };
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Please provide a valid email address.' }) };
+    }
+    if (requirements.length < 5) {
+      return { statusCode: 400, headers: corsHeaders, body: JSON.stringify({ error: 'Please share a brief description of your project.' }) };
     }
 
-    if (!requirements || typeof requirements !== 'string' || requirements.trim().length < 5) {
-      return {
-        statusCode: 400,
-        headers: corsHeaders,
-        body: JSON.stringify({ error: 'Please describe your project or requirements.' }),
-      };
-    }
+    const leadId = `VB-${new Date().getFullYear()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 
-    const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const leadId = `VB-${new Date().getFullYear()}-${randomSuffix}`;
-
-    // Telegram Bot Setup
-    let botToken = DEFAULT_BOT_TOKEN;
-    if (isValidBotToken(process.env.TELEGRAM_BOT_TOKEN)) {
-      botToken = process.env.TELEGRAM_BOT_TOKEN!.trim();
-    }
-
-    const botId = botToken.split(':')[0];
-    let chatId = VERIFIED_ADMIN_CHAT_ID;
+    // Read credentials strictly from server environment variables (never hardcoded in repo)
+    const envToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
     const envChatId = process.env.TELEGRAM_CHAT_ID?.trim();
-    if (envChatId && envChatId !== botId && /^-?\d+$/.test(envChatId)) {
-      chatId = envChatId;
-    }
-
-    const cleanPhone = (phone || '').replace(/[^0-9+]/g, '');
-    const waLink = cleanPhone ? `https://wa.me/${cleanPhone.replace('+', '')}` : null;
-
-    const htmlMessage = `
-⚡ <b>NEW VBUILD INQUIRY RECEIVED [Netlify Production]</b>
-━━━━━━━━━━━━━━━━━━━━
-📌 <b>Inquiry:</b> <b>${escapeHtml(type)}</b>
-🆔 <b>Lead ID:</b> <code>${escapeHtml(leadId)}</code>
-
-👤 <b>Client:</b> <b>${escapeHtml(name)}</b>
-📧 <b>Email:</b> <a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a>
-📱 <b>Phone / WA:</b> ${waLink ? `<a href="${waLink}">${escapeHtml(phone)}</a>` : escapeHtml(phone || '<i>Not provided</i>')}
-🏢 <b>Company / Project:</b> ${escapeHtml(company || 'Early-Stage Startup')}
-
-🎯 <b>Service Needed:</b> <b>${escapeHtml(service)}</b>
-💰 <b>Estimated Budget:</b> <b>${escapeHtml(budget || 'To be scoped')}</b>
-⏱️ <b>Target Timeline / Slot:</b> ${escapeHtml(timeline || preferredTime || '14-Day Sprint MVP')}
-🔒 <b>Bilateral NDA:</b> ${ndaRequested ? '✅ <b>Yes, Bilateral NDA Requested</b>' : 'Standard IP Terms'}
-
-📝 <b>Project Requirements & Brief:</b>
-<blockquote>${escapeHtml(requirements)}</blockquote>
-
-🕒 <b>Timestamp:</b> ${new Date().toUTCString()}
-━━━━━━━━━━━━━━━━━━━━
-💡 <i>Direct follow-up: Reply directly via Email or click WhatsApp link above.</i>
-`.trim();
+    const hasTelegram = isValidBotToken(envToken) && Boolean(envChatId && /^-?\d+$/.test(envChatId));
 
     let telegramSent = false;
-    let telegramError: string | undefined;
+    if (hasTelegram && envToken && envChatId) {
+      const cleanPhone = phone.replace(/[^0-9+]/g, '');
+      const waLink = cleanPhone ? `https://wa.me/${cleanPhone.replace('+', '')}` : null;
 
-    try {
-      const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: htmlMessage,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-        }),
-      });
-      const tgData = await tgRes.json();
-      telegramSent = Boolean(tgData.ok);
-      if (!telegramSent) {
-        telegramError = tgData.description || 'Telegram dispatch failed';
+      const htmlMessage = `
+<b>NEW V BUILD INQUIRY</b>
+Lead ID: <code>${escapeHtml(leadId)}</code>
+Type: ${escapeHtml(type)}
+Name: ${escapeHtml(name)}
+Email: ${escapeHtml(email)}
+${waLink ? `WhatsApp: <a href="${waLink}">${escapeHtml(phone)}</a>` : `Phone: ${escapeHtml(phone || 'Not provided')}`}
+Company: ${escapeHtml(company || 'Not provided')}
+Project Type: ${escapeHtml(service)}
+Budget: ${escapeHtml(budget)}
+Timeline: ${escapeHtml(timeline)}
+NDA Requested: ${ndaRequested ? 'Yes' : 'No'}
+
+Brief:
+<blockquote>${escapeHtml(requirements)}</blockquote>
+`.trim();
+
+      try {
+        const tgRes = await fetch(`https://api.telegram.org/bot${envToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: envChatId,
+            text: htmlMessage,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        });
+        const tgData = await tgRes.json();
+        telegramSent = Boolean(tgData.ok);
+      } catch (err: any) {
+        console.error(JSON.stringify({ level: 'error', event: 'telegram_dispatch_failed', leadId }));
       }
-    } catch (tgErr: any) {
-      telegramError = tgErr.message;
+    } else {
+      console.warn(JSON.stringify({ level: 'warn', event: 'telegram_env_missing', leadId }));
     }
+
+    console.log(JSON.stringify({ level: 'info', event: 'lead_received', leadId, type, telegramSent }));
 
     return {
       statusCode: 201,
@@ -151,17 +135,14 @@ export const handler = async (event: any) => {
         success: true,
         leadId,
         telegramSent,
-        telegramError,
-        message: telegramSent
-          ? 'Your inquiry has been transmitted directly to VBUILD engineers and the Telegram admin channel!'
-          : 'Your inquiry has been successfully recorded! Our engineering team will review it shortly.',
+        message: "Your request has been received. We'll review your requirements and confirm the next steps.",
       }),
     };
-  } catch (err: any) {
+  } catch {
     return {
       statusCode: 500,
       headers: corsHeaders,
-      body: JSON.stringify({ error: err.message || 'Internal server error' }),
+      body: JSON.stringify({ error: 'Unable to process your request right now.' }),
     };
   }
 };

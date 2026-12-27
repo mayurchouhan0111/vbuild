@@ -1,314 +1,135 @@
-import React, { useState, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { ArrowRight, Star, TrendingUp, ShieldCheck, Sparkles, CheckCircle2 } from 'lucide-react';
-import { framerSpring } from './ScrollReveal';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ROUTES } from '../config/site';
 
 interface HeroProps {
-  onBookDemo: () => void;
-  onGetTrial: () => void;
+  onOpenBooking: (type?: string) => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onBookDemo, onGetTrial }) => {
-  const [selectedMetric, setSelectedMetric] = useState<'revenue' | 'speed' | 'shipped'>('revenue');
-  const heroRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
-  // Continuous Scroll Parallax transforms
-  const mockupRotateX = useTransform(smoothProgress, [0, 0.6], [6, 0]);
-  const mockupScale = useTransform(smoothProgress, [0, 0.6], [0.97, 1.01]);
-  const mockupY = useTransform(smoothProgress, [0, 0.6], [0, -25]);
-  const floatBadgeLeftY = useTransform(smoothProgress, [0, 1], [0, -60]);
-  const floatBadgeRightY = useTransform(smoothProgress, [0, 1], [0, -90]);
-  const bgGlowY = useTransform(smoothProgress, [0, 1], [0, 100]);
-
+const Hero: React.FC<HeroProps> = ({ onOpenBooking }) => {
   return (
-    <section ref={heroRef} className="relative pt-8 pb-16 sm:pt-14 sm:pb-24 md:pt-20 md:pb-28 overflow-x-clip bg-[#f9f6f4]">
-      {/* Subtle radial warmth in background with scroll shift */}
-      <motion.div
-        style={{ y: bgGlowY }}
-        className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[500px] md:w-[700px] h-[300px] sm:h-[450px] bg-gradient-to-tr from-[#574fff]/12 via-[#ffb031]/8 to-transparent rounded-full blur-[90px] sm:blur-[120px] pointer-events-none"
-      />
+    <section
+      id="home"
+      className="relative min-h-[calc(100svh-5rem)] flex flex-col justify-between overflow-hidden hero-architectural-bg border-b border-[#F5F2E8]/10"
+    >
+      {/* Cinematic architectural backdrop image */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/editorial/hero-backdrop.jpg"
+          alt=""
+          className="w-full h-full object-cover opacity-55"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#080808]/60 via-[#080808]/35 to-[#080808]/90" />
+      </div>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10 text-center">
-        {/* 1. Review Social Proof Pill Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 rounded-full bg-white border border-[#e5e2e0] shadow-xs mb-6 sm:mb-8 max-w-full flex-wrap justify-center"
-        >
-          {/* Overlapping Client Avatars */}
-          <div className="flex -space-x-2 overflow-hidden shrink-0">
-            <img
-              className="inline-block h-5 w-5 sm:h-6 sm:w-6 rounded-full ring-2 ring-white object-cover"
-              src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=120"
-              alt="Sarah Jenkins VP of Product"
-            />
-            <img
-              className="inline-block h-5 w-5 sm:h-6 sm:w-6 rounded-full ring-2 ring-white object-cover"
-              src="https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=120"
-              alt="David Chen CEO Aura"
-            />
-            <img
-              className="inline-block h-5 w-5 sm:h-6 sm:w-6 rounded-full ring-2 ring-white object-cover"
-              src="https://images.pexels.com/photos/1222271/pexels-photo-1222271.jpeg?auto=compress&cs=tinysrgb&w=120"
-              alt="Vikram Malhotra CSO"
-            />
-          </div>
-
-          {/* 5 Gold Stars */}
-          <div className="flex items-center gap-0.5 text-[#ffb031] shrink-0">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-[#ffb031]" />
-            ))}
-          </div>
-
-          <span className="text-[11px] sm:text-xs font-semibold text-[#282628] truncate">
-            50+ Shipped Apps • 100% IP Ownership
-          </span>
-        </motion.div>
-
-        {/* 2. Display Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="text-[34px] xs:text-[40px] sm:text-[54px] md:text-[68px] font-bold text-[#282628] leading-[1.12] sm:leading-[1.14] tracking-[-0.025em] font-['Host_Grotesk',sans-serif] max-w-4xl mx-auto px-1"
-        >
-          Build World-Class Web, Mobile &amp; AI Products from One Spot!
-        </motion.h1>
-
-        {/* 3. Subtitle Paragraph */}
+      {/* Top row: eyebrow + primary pill trigger */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-10 sm:pt-14 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.2 }}
-          className="mt-4 sm:mt-5 text-sm sm:text-base md:text-[19px] font-medium leading-[1.5] text-[#58585e] max-w-2xl mx-auto px-2"
+          transition={{ duration: 0.6 }}
+          className="text-sm sm:text-base font-display tracking-[0.12em] uppercase text-[#F5F2E8]/90"
         >
-          VBUILD is an elite product engineering agency delivering high-performance Next.js platforms, 60fps Flutter mobile apps, and autonomous AI systems with zero tech debt.
+          <span className="inline-block w-2 h-2 rounded-full bg-[#FF4D19] mr-2.5 align-middle" aria-hidden="true" />
+          Independent Product Engineering Studio
         </motion.p>
 
-        {/* 4. Action Buttons (Compound Dark Pill + Text Arrow Link) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
+        <motion.button
+          type="button"
+          onClick={() => onOpenBooking('general')}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.3 }}
-          className="mt-7 sm:mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-6 px-3"
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="pill-cta pill-cta-primary self-start sm:self-auto"
         >
-          {/* Primary Compound Button */}
-          <button
-            onClick={onGetTrial}
-            className="w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3 pl-5 pr-2 py-2 sm:py-2.5 rounded-full bg-[#282628] hover:bg-[#3d3a3d] text-[#fcfbfa] font-medium text-sm sm:text-[15px] shadow-sm transition-all duration-200 cursor-pointer group active:scale-98"
+          <span>Start a Project</span>
+          <span className="pill-arrow">
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </span>
+        </motion.button>
+      </div>
+
+      {/* Enormous centered condensed headline with flanking floating muse characters */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12">
+        <div className="relative flex items-center justify-center">
+          {/* Left Floating Muse */}
+          <motion.img
+            src="/images/editorial/hero-muse-left.gif"
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.85, x: -20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="hidden md:block absolute -left-2 lg:left-2 xl:left-6 -top-8 lg:-top-4 w-24 h-24 lg:w-32 lg:h-32 xl:w-36 xl:h-36 object-contain pointer-events-none select-none animate-float-slow drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+          />
+
+          <motion.h1
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="font-display font-medium uppercase leading-[0.88] tracking-[-0.02em] text-left sm:text-center text-[clamp(3.6rem,13.5vw,11.5rem)]"
           >
-            <span>Start Your Project (Sprint Blueprint)</span>
-            <div className="w-8 h-8 rounded-full bg-[#fcfbfa] text-[#282628] flex items-center justify-center shrink-0 shadow-xs">
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </button>
+            <span className="block headline-gold-gradient">We Build</span>
+            <span className="block text-[#F5F2E8]">
+              Digital <span className="headline-gold-gradient">Products</span>
+              <span className="text-[#FF4D19]">.</span>
+            </span>
+          </motion.h1>
 
-          {/* Secondary Text Link */}
-          <button
-            onClick={onBookDemo}
-            className="inline-flex items-center gap-2 py-2 sm:py-3 text-sm sm:text-[15px] font-semibold text-[#282628] hover:text-[#574fff] transition-colors cursor-pointer group"
-          >
-            <span>Book a Strategy Call</span>
-            <ArrowRight className="w-4 h-4 text-[#282628] group-hover:text-[#574fff] group-hover:translate-x-1 transition-all" />
-          </button>
-        </motion.div>
+          {/* Right Floating Muse */}
+          <motion.img
+            src="/images/editorial/hero-muse-right.gif"
+            alt=""
+            aria-hidden="true"
+            initial={{ opacity: 0, scale: 0.85, x: 20 }}
+            animate={{ opacity: 1, scale: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            className="hidden md:block absolute -right-2 lg:right-2 xl:right-6 top-2 lg:top-6 w-24 h-24 lg:w-32 lg:h-32 xl:w-36 xl:h-36 object-contain pointer-events-none select-none animate-float-slow-delayed drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)]"
+          />
+        </div>
+      </div>
 
-        {/* 5. Central High-Def Interactive Dashboard Mockup Card with 3D Scroll Parallax */}
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...framerSpring, delay: 0.35 }}
-          style={{
-            rotateX: mockupRotateX,
-            scale: mockupScale,
-            y: mockupY,
-            transformPerspective: 1200,
-          }}
-          className="mt-10 sm:mt-16 md:mt-18 relative max-w-5xl mx-auto will-change-transform"
-        >
-          {/* Floating Parallax Badge Left (Desktop) */}
-          <motion.div
-            style={{ y: floatBadgeLeftY }}
-            className="hidden lg:flex absolute -left-8 top-16 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-[#e5e2e0] shadow-lg shadow-[#282628]/8 text-left pointer-events-none"
-          >
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#109356] border border-emerald-200 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#109356]" />
-            </div>
-            <div>
-              <div className="text-[11px] font-bold text-[#282628]">Code Ownership</div>
-              <div className="text-[10px] text-[#109356] font-semibold">100% IP &amp; Repos Transferred</div>
-            </div>
-          </motion.div>
-
-          {/* Floating Parallax Badge Right (Desktop) */}
-          <motion.div
-            style={{ y: floatBadgeRightY }}
-            className="hidden lg:flex absolute -right-8 bottom-20 z-20 items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-[#e5e2e0] shadow-lg shadow-[#282628]/8 text-left pointer-events-none"
-          >
-            <div className="w-8 h-8 rounded-xl bg-[#574fff]/10 text-[#574fff] border border-[#574fff]/20 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-[11px] font-bold text-[#282628]">Average Delivery</div>
-              <div className="text-[10px] text-[#574fff] font-semibold">14-Day Production Sprints</div>
-            </div>
-          </motion.div>
-
-          <div className="rounded-2xl border border-[#e5e2e0] bg-white p-3 sm:p-5 shadow-xl shadow-[#282628]/8 relative overflow-hidden">
-            {/* Dashboard Mockup Top Bar */}
-            <div className="flex items-center justify-between pb-3 sm:pb-4 border-b border-[#e5e2e0] px-1 sm:px-2 gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ff5c2b]/80" />
-                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#ffb031]/80" />
-                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#109356]/80" />
-                </div>
-                <span className="ml-1.5 sm:ml-3 text-[11px] sm:text-xs font-mono font-medium text-[#58585e] truncate">
-                  vbuild.shop/agency/cockpit
-                </span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-[#109356] border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#109356] animate-pulse" />
-                  <span className="hidden xs:inline">Sprints Active •</span> Verified
-                </span>
-              </div>
-            </div>
-
-            {/* Dashboard Inner Workspace */}
-            <div className="pt-4 sm:pt-5 pb-1 sm:pb-2 px-1 sm:px-2 text-left">
-              {/* Metric Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4 sm:mb-6">
-                <div
-                  onClick={() => setSelectedMetric('revenue')}
-                  className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-                    selectedMetric === 'revenue'
-                      ? 'bg-[#f9f6f4] border-[#282628] shadow-xs'
-                      : 'bg-white border-[#e5e2e0] hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs text-[#58585e] font-medium">
-                    <span>Client Revenue Generated</span>
-                    <span className="text-[#109356] font-semibold flex items-center gap-0.5">
-                      <TrendingUp className="w-3 h-3" /> +$25M+
-                    </span>
-                  </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-[#282628] mt-1.5 sm:mt-2 font-['Host_Grotesk',sans-serif]">
-                    $25.4M GMV
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-[#58585e] mt-1 font-medium">Across ArenaX, Synapse &amp; Aura</div>
-                </div>
-
-                <div
-                  onClick={() => setSelectedMetric('speed')}
-                  className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-                    selectedMetric === 'speed'
-                      ? 'bg-[#f9f6f4] border-[#282628] shadow-xs'
-                      : 'bg-white border-[#e5e2e0] hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs text-[#58585e] font-medium">
-                    <span>Avg Lighthouse Score</span>
-                    <span className="text-[#109356] font-semibold flex items-center gap-0.5">
-                      <TrendingUp className="w-3 h-3" /> Sub-100ms
-                    </span>
-                  </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-[#282628] mt-1.5 sm:mt-2 font-['Host_Grotesk',sans-serif]">
-                    99.4%
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-[#58585e] mt-1 font-medium">Zero Cumulative Layout Shift</div>
-                </div>
-
-                <div
-                  onClick={() => setSelectedMetric('shipped')}
-                  className={`p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer ${
-                    selectedMetric === 'shipped'
-                      ? 'bg-[#f9f6f4] border-[#282628] shadow-xs'
-                      : 'bg-white border-[#e5e2e0] hover:border-slate-300'
-                  }`}
-                >
-                  <div className="flex items-center justify-between text-xs text-[#58585e] font-medium">
-                    <span>Shipped Products</span>
-                    <span className="text-[#109356] font-semibold flex items-center gap-0.5">
-                      <CheckCircle2 className="w-3 h-3" /> 100% On-Time
-                    </span>
-                  </div>
-                  <div className="text-xl sm:text-2xl md:text-3xl font-bold text-[#282628] mt-1.5 sm:mt-2 font-['Host_Grotesk',sans-serif]">
-                    50+ Platforms
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] text-[#58585e] mt-1 font-medium">Web, Flutter iOS/Android &amp; AI</div>
-                </div>
-              </div>
-
-              {/* Chart Visual Simulation */}
-              <div className="p-3.5 sm:p-5 rounded-xl bg-[#f9f6f4] border border-[#e5e2e0]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
-                  <div>
-                    <h4 className="text-xs sm:text-sm font-bold text-[#282628]">High-Velocity Sprint Burndown &amp; Releases</h4>
-                    <p className="text-[11px] sm:text-xs text-[#58585e]">Continuous deployment pipeline across React, Flutter, and Python AI backends</p>
-                  </div>
-                  <span className="self-start sm:self-auto text-[10px] sm:text-xs font-mono font-medium text-[#282628] bg-white px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-[#e5e2e0]">
-                    14-Day Cycle
-                  </span>
-                </div>
-
-                {/* SVG Visual Wave with Gradient */}
-                <div className="h-36 sm:h-48 md:h-52 w-full relative flex items-end">
-                  <svg className="w-full h-full" viewBox="0 0 800 200" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id="vbuildHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#574fff" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#574fff" stopOpacity="0.0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0,170 C100,160 150,110 240,125 C320,138 380,80 480,95 C560,110 620,40 720,45 C760,48 780,25 800,20 L800,200 L0,200 Z"
-                      fill="url(#vbuildHeroGrad)"
-                    />
-                    <path
-                      d="M0,170 C100,160 150,110 240,125 C320,138 380,80 480,95 C560,110 620,40 720,45 C760,48 780,25 800,20"
-                      fill="none"
-                      stroke="#574fff"
-                      strokeWidth="3.5"
-                    />
-                    {/* Pulsing indicator node */}
-                    <circle cx="720" cy="45" r="5" fill="#574fff" />
-                    <circle cx="720" cy="45" r="9" fill="#574fff" opacity="0.3" className="animate-ping" />
-                  </svg>
-
-                  {/* Floating Tooltip in Chart */}
-                  <div className="absolute top-2 sm:top-4 right-4 sm:right-28 bg-[#282628] text-[#fcfbfa] px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold shadow-md pointer-events-none flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#109356]" />
-                    <span>Sprint Milestone: Zero Bugs</span>
-                  </div>
-                </div>
-
-                {/* Chart Bottom Labels */}
-                <div className="flex justify-between text-[9px] xs:text-[10px] sm:text-[11px] text-[#58585e] font-mono mt-2 sm:mt-3 pt-2 border-t border-[#e5e2e0] overflow-x-auto gap-2">
-                  <span>Scope</span>
-                  <span>Architecture</span>
-                  <span>Sprint Code</span>
-                  <span>QA Audits</span>
-                  <span>Launch</span>
-                </div>
-              </div>
-            </div>
+      {/* Bottom editorial bar */}
+      <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pb-10 sm:pb-12 pt-4 grid grid-cols-1 md:grid-cols-12 gap-8 items-end border-t border-[#F5F2E8]/10">
+        <div className="md:col-span-5 space-y-4">
+          <p className="text-sm sm:text-base text-[#C5BFB4] leading-relaxed max-w-md">
+            Mobile apps, SaaS platforms and custom software built around real business needs.
+          </p>
+          <div className="flex flex-wrap items-center gap-6">
+            <button
+              type="button"
+              onClick={() => onOpenBooking('general')}
+              className="pill-cta pill-cta-primary"
+            >
+              <span>Start a Project</span>
+              <span className="pill-arrow">
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </span>
+            </button>
+            <Link
+              to={ROUTES.work}
+              className="text-xs uppercase tracking-[0.14em] font-medium text-[#F5F2E8]/80 hover:text-[#FF4D19] underline underline-offset-8 transition-colors"
+            >
+              Explore Our Work
+            </Link>
           </div>
-        </motion.div>
+        </div>
+
+        <div className="md:col-span-4 text-xs text-[#A8A298] leading-relaxed">
+          Work directly with your development lead, review real progress through demos, and own the agreed source code.
+        </div>
+
+        <ul className="md:col-span-3 text-[11px] uppercase tracking-[0.14em] text-[#A8A298] space-y-1.5 md:text-right">
+          <li>· Flutter Mobile Apps</li>
+          <li>· SaaS &amp; Web Platforms</li>
+          <li>· Business Automation</li>
+          <li>· White-Label Delivery</li>
+        </ul>
       </div>
     </section>
   );
 };
+
+export default Hero;

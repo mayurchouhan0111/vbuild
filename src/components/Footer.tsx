@@ -1,127 +1,86 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUp, Mail, Phone, ExternalLink } from 'lucide-react';
-import { framerSpring } from './ScrollReveal';
-import { Logo } from './Logo';
+import { Link } from 'react-router-dom';
+import { ArrowUp, Github, Linkedin } from 'lucide-react';
+import VBuildLogo from './VBuildLogo';
+import { ROUTES, SITE_CONFIG } from '../config/site';
 
-interface FooterProps {
-  onOpenTelegramStatus?: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({ onOpenTelegramStatus }) => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+const Footer: React.FC = () => {
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#f9f6f4] border-t border-[#e5e2e0] text-[#58585e] py-16 sm:py-20 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: false, amount: 0.2, margin: '-30px' }}
-          transition={framerSpring}
-          className="grid grid-cols-1 md:grid-cols-5 gap-10 pb-12 border-b border-[#e5e2e0]"
-        >
-          {/* Brand Info */}
-          <div className="md:col-span-2 space-y-4">
-            <a href="#" className="flex items-center gap-2.5 group">
-              <Logo size="lg" />
-            </a>
-            <p className="text-sm font-medium text-[#58585e] max-w-sm leading-relaxed">
-              Elite digital product engineering agency. We build high-performance web platforms, cross-platform Flutter mobile apps, and autonomous AI systems with 100% intellectual property ownership.
+    <footer className="bg-[#080808] text-[#A8A298] px-4 sm:px-8 pt-16 pb-10">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-[#F5F2E8]/12">
+          <div className="md:col-span-4 space-y-4">
+            <VBuildLogo size="lg" />
+            <p className="text-xs leading-relaxed max-w-xs">
+              Independent product engineering studio led by {SITE_CONFIG.leadName}. Mobile apps, SaaS platforms, and custom business software built around real needs.
             </p>
-            <div className="space-y-1 text-xs font-medium text-[#282628]">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#109356]" />
-                <span>Sprint Capacity Available (14-Day Delivery)</span>
+            {(SITE_CONFIG.social.github || SITE_CONFIG.social.linkedin) && (
+              <div className="flex items-center gap-3 pt-1">
+                {SITE_CONFIG.social.github && (
+                  <a href={SITE_CONFIG.social.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-2 rounded-full border border-[#F5F2E8]/15 hover:border-[#FF4D19] hover:text-[#F5F2E8] transition-colors">
+                    <Github className="w-4 h-4" />
+                  </a>
+                )}
+                {SITE_CONFIG.social.linkedin && (
+                  <a href={SITE_CONFIG.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-2 rounded-full border border-[#F5F2E8]/15 hover:border-[#FF4D19] hover:text-[#F5F2E8] transition-colors">
+                    <Linkedin className="w-4 h-4" />
+                  </a>
+                )}
               </div>
-              <div className="flex items-center gap-2 text-[#58585e]">
-                <Mail className="w-3.5 h-3.5 text-[#574fff]" />
-                <a href="mailto:hello@vbuild.shop" className="hover:text-[#282628] transition-colors">
-                  hello@vbuild.shop
-                </a>
-              </div>
-              <div className="flex items-center gap-2 text-[#58585e]">
-                <Phone className="w-3.5 h-3.5 text-[#109356]" />
-                <a href="https://wa.me/916263850508" target="_blank" rel="noopener noreferrer" className="hover:text-[#282628] transition-colors">
-                  +91 6263850508
-                </a>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Navigation Column 1 */}
-          <div>
-            <h4 className="text-sm font-bold text-[#282628] mb-4 font-['Host_Grotesk',sans-serif]">
-              Services
-            </h4>
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><a href="#services" className="hover:text-[#282628] transition-colors">Web Development</a></li>
-              <li><a href="#services" className="hover:text-[#282628] transition-colors">Mobile Apps (Flutter)</a></li>
-              <li><a href="#services" className="hover:text-[#282628] transition-colors">SaaS &amp; Cloud Systems</a></li>
-              <li><a href="#services" className="hover:text-[#282628] transition-colors">AI &amp; RAG Pipelines</a></li>
-              <li><a href="#services" className="hover:text-[#282628] transition-colors">UI/UX Design Systems</a></li>
+          <div className="md:col-span-3 space-y-3">
+            <h2 className="text-[11px] uppercase tracking-[0.14em] text-[#F5F2E8] font-medium">Navigation</h2>
+            <ul className="space-y-2 text-xs">
+              <li><Link to={ROUTES.home} className="hover:text-[#FF4D19] transition-colors">Home</Link></li>
+              <li><Link to={ROUTES.work} className="hover:text-[#FF4D19] transition-colors">Selected Work</Link></li>
+              <li><Link to={ROUTES.about} className="hover:text-[#FF4D19] transition-colors">About</Link></li>
+              <li><Link to={ROUTES.whiteLabel} className="hover:text-[#FF4D19] transition-colors">White-Label Partnerships</Link></li>
+              <li><Link to={ROUTES.contact} className="hover:text-[#FF4D19] transition-colors">Contact</Link></li>
             </ul>
           </div>
 
-          {/* Navigation Column 2 */}
-          <div>
-            <h4 className="text-sm font-bold text-[#282628] mb-4 font-['Host_Grotesk',sans-serif]">
-              Showcase
-            </h4>
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><a href="#projects" className="hover:text-[#282628] transition-colors">Aura Social App</a></li>
-              <li><a href="#projects" className="hover:text-[#282628] transition-colors">Synapse AI Engine</a></li>
-              <li><a href="#projects" className="hover:text-[#282628] transition-colors">ArenaX SaaS Booking</a></li>
-              <li><a href="#projects" className="hover:text-[#282628] transition-colors">CyberShield IPDR</a></li>
-              <li><a href="#testimonials" className="hover:text-[#282628] transition-colors">Client Reviews</a></li>
+          <div className="md:col-span-3 space-y-3">
+            <h2 className="text-[11px] uppercase tracking-[0.14em] text-[#F5F2E8] font-medium">Services</h2>
+            <ul className="space-y-2 text-xs">
+              <li><Link to="/services/flutter-app-development" className="hover:text-[#FF4D19] transition-colors">Flutter &amp; Mobile Apps</Link></li>
+              <li><Link to="/services/saas-development" className="hover:text-[#FF4D19] transition-colors">Web &amp; SaaS Platforms</Link></li>
+              <li><Link to="/services/custom-business-software" className="hover:text-[#FF4D19] transition-colors">Custom Business Software</Link></li>
+              <li><Link to="/services/ai-automation" className="hover:text-[#FF4D19] transition-colors">AI &amp; Automation</Link></li>
+              <li><Link to="/services/ecommerce-development" className="hover:text-[#FF4D19] transition-colors">UI/UX &amp; Motion</Link></li>
             </ul>
           </div>
 
-          {/* Navigation Column 3 */}
-          <div>
-            <h4 className="text-sm font-bold text-[#282628] mb-4 font-['Host_Grotesk',sans-serif]">
-              Engage VBUILD
-            </h4>
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><a href="#contact" className="text-[#574fff] font-bold hover:underline">Request Custom Quote</a></li>
-              <li><a href="#pricing" className="hover:text-[#282628] transition-colors">Sprint MVP Package</a></li>
-              <li><a href="#pricing" className="hover:text-[#282628] transition-colors">Dedicated Squad</a></li>
-              <li><a href="#faq" className="hover:text-[#282628] transition-colors">Engineering FAQ</a></li>
-              {onOpenTelegramStatus && (
-                <li>
-                  <button
-                    onClick={onOpenTelegramStatus}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-md bg-[#574fff]/10 text-[#574fff] hover:bg-[#574fff]/20 transition-colors cursor-pointer"
-                  >
-                    <span>⚡ Bot: @Vbuildbot</span>
-                  </button>
-                </li>
-              )}
+          <div className="md:col-span-2 space-y-3">
+            <h2 className="text-[11px] uppercase tracking-[0.14em] text-[#F5F2E8] font-medium">Legal &amp; Direct</h2>
+            <ul className="space-y-2 text-xs">
+              <li><Link to={ROUTES.privacy} className="hover:text-[#FF4D19] transition-colors">Privacy Policy</Link></li>
+              <li><Link to={ROUTES.terms} className="hover:text-[#FF4D19] transition-colors">Terms of Service</Link></li>
+              <li><a href={`mailto:${SITE_CONFIG.contactEmail}`} className="hover:text-[#FF4D19] transition-colors break-all">{SITE_CONFIG.contactEmail}</a></li>
+              <li><a href={SITE_CONFIG.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF4D19] transition-colors">{SITE_CONFIG.whatsappDisplay}</a></li>
             </ul>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Bottom Sub-Footer */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-medium">
-          <div>
-            &copy; {new Date().getFullYear()} VBUILD (vbuild.shop). All rights reserved. 100% Code &amp; IP Ownership.
-          </div>
-
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-[#282628] transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-[#282628] transition-colors">Terms of Service</a>
-            <button
-              onClick={scrollToTop}
-              className="p-2 rounded-full bg-white border border-[#e5e2e0] hover:border-[#282628] text-[#282628] transition-all cursor-pointer flex items-center justify-center shadow-2xs hover:scale-105 active:scale-95"
-              aria-label="Back to top"
-            >
-              <ArrowUp className="w-3.5 h-3.5" />
-            </button>
-          </div>
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px]">
+          <p>
+            &copy; {year} {SITE_CONFIG.brandName} · Operated by {SITE_CONFIG.leadName} (not currently incorporated).
+          </p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#F5F2E8]/20 text-[#F5F2E8] hover:border-[#FF4D19] hover:text-[#FF4D19] transition-colors"
+          >
+            <ArrowUp className="w-3 h-3" aria-hidden="true" />
+            <span>Back to top</span>
+          </button>
         </div>
       </div>
     </footer>
   );
 };
+
+export default Footer;
