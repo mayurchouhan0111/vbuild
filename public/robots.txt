@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vbuild.shop/sitemap.xml
+Sitemap: https://vbuild-app-dev.netlify.app/sitemap.xml
